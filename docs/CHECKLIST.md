@@ -161,9 +161,9 @@ All four repos are public, so Actions minutes are free and unlimited.
   - **Why:** pieces B, C and D of the same request. A is shipped; these sit on it.
   - **Done when:**
     - [x] a brief carries a `[Watch]` button that arms a live watch on the event;
-    - [ ] non-calendar shocks — war, tariffs, policy surprises — reach the feed from the existing hourly news pipeline, not just the ForexFactory calendar;
+    - [x] non-calendar shocks — war, tariffs, policy surprises — reach the feed from the existing hourly news pipeline, not just the ForexFactory calendar;
     - [x] a T−30m nudge goes out alongside the existing T−2h brief: one line, no LLM;
-    - [ ] a feed brief is summarised only when someone asks for it, never on every item.
+    - [x] a feed brief is summarised only when someone asks for it, never on every item.
   - 2026-09-22 — B and D live. Nudge armed as its own job beside the brief;
     both carry one `[Watch]` button whose token is derived from the event, so
     tapping either arms one watch. Taps arrive as `callback_query` (confirmed
@@ -176,7 +176,22 @@ All four repos are public, so Actions minutes are free and unlimited.
     UTC). The realised move is read from the live router instead, which was
     0.9 minutes behind with 1941 bars over the last day. Dukascopy stays for
     the historical study, which needs years the live provider cannot page to.
-    Anything else that wants a *recent* window must not use `reaction._window`.
+    Anything else that wants a *recent* window must not use `reaction._window`.
+  - 2026-09-22 — C live. Shock selection is a free filter over the sentiment
+    and impact analysis the hourly pipeline already runs; a test asserts the
+    push path never reaches a model. The write-up is behind a `[Brief me]`
+    button, which is the "only if he wants it" part. The T−2h event brief
+    keeps its own paragraph: making the flagship on-demand would have made
+    the pushed message thinner, not cheaper.
+  - **Two upstream defects this surfaced, both fixed:** the news page was 25
+    of 25 MarketBeat 13F filings because Alpha Vantage is both the noisiest
+    source and the freshest, and the merge ranked purely by recency — filings
+    boilerplate is now dropped by title and no source may take more than half
+    the page (15 sources on the page afterwards, up from 1). Then selection
+    matched a crypto weekly column on "rate hike" — those phrases left the
+    vocabulary, since scheduled decisions are the calendar's job, and
+    crypto-only stories are excluded because no crypto trading exists in this
+    app. Live afterwards: 1 of 25 selected, a Russia/Ukraine war headline.
 
 - [ ] **N5 · TTL index on news documents**
   - **Done when:** per-article news expires after 30 days, keeping Atlas far below its 512 MB free cap (~2 MB today).
