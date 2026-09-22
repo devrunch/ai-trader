@@ -224,13 +224,12 @@ read_env() { grep -si -m1 "^$1=" ai-trader-signals/.env | cut -d= -f2- | tr -d "
 TG_TOKEN=$(read_env telegram_bot_token)
 TG_SECRET=$(read_env telegram_webhook_secret)
 if [ -n "$TG_TOKEN" ] && [ -n "$TG_SECRET" ]; then
-  # allowed_updates excludes callback_query on purpose: buttons are the next
-  # piece, and accepting their taps before anything handles them would queue
-  # updates the bot silently drops.
+  # Messages and button taps. Nothing else is handled, and asking for update
+  # types nothing reads would have Telegram queue them until they expire.
   if curl -fsS -m 10 "https://api.telegram.org/bot$TG_TOKEN/setWebhook" \
        --data-urlencode "url=https://$PUBLIC_HOSTNAME/telegram/webhook" \
        --data-urlencode "secret_token=$TG_SECRET" \
-       --data-urlencode 'allowed_updates=["message"]' >/dev/null; then
+       --data-urlencode 'allowed_updates=["message","callback_query"]' >/dev/null; then
     echo "Telegram webhook -> https://$PUBLIC_HOSTNAME/telegram/webhook"
   else
     echo "WARNING: could not register the Telegram webhook -- the bot will not receive commands." >&2
