@@ -217,8 +217,10 @@ fi
 # still pointing at the old one is a silently dead bot. Never fails the deploy
 # -- a degraded notification channel is a smaller outage than rolling back a
 # healthy release over it.
-# Values in .env may be bare, single-quoted or double-quoted; strip both.
-read_env() { grep -s -m1 "^$1=" ai-trader-signals/.env | cut -d= -f2- | tr -d "\"'"; }
+# Case-insensitive because the box writes these UPPERCASE while the settings
+# class names them lowercase — pydantic does not care, grep does. Values may be
+# bare, single-quoted or double-quoted; strip both kinds.
+read_env() { grep -si -m1 "^$1=" ai-trader-signals/.env | cut -d= -f2- | tr -d "\"'"; }
 TG_TOKEN=$(read_env telegram_bot_token)
 TG_SECRET=$(read_env telegram_webhook_secret)
 if [ -n "$TG_TOKEN" ] && [ -n "$TG_SECRET" ]; then
