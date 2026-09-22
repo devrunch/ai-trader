@@ -157,13 +157,26 @@ All four repos are public, so Actions minutes are free and unlimited.
     identified and every subscriber gets the same feed. Linking to a User
     document is the replacement when a second person needs a different one.
 
-- [ ] **N4b · Telegram: buttons, news shocks, the T−30m nudge**
+- [~] **N4b · Telegram: buttons, news shocks, the T−30m nudge**
   - **Why:** pieces B, C and D of the same request. A is shipped; these sit on it.
   - **Done when:**
-    - a brief carries a `[Watch]` button that arms a live watch on the event (needs `callback_query` added to `allowed_updates`, and a job added from the signals process to newsd's shared Redis jobstore);
-    - non-calendar shocks — war, tariffs, policy surprises — reach the feed from the existing hourly news pipeline, not just the ForexFactory calendar;
-    - a T−30m nudge goes out alongside the existing T−2h brief: one line, no LLM;
-    - a feed brief is summarised only when someone asks for it, never on every item.
+    - [x] a brief carries a `[Watch]` button that arms a live watch on the event;
+    - [ ] non-calendar shocks — war, tariffs, policy surprises — reach the feed from the existing hourly news pipeline, not just the ForexFactory calendar;
+    - [x] a T−30m nudge goes out alongside the existing T−2h brief: one line, no LLM;
+    - [ ] a feed brief is summarised only when someone asks for it, never on every item.
+  - 2026-09-22 — B and D live. Nudge armed as its own job beside the brief;
+    both carry one `[Watch]` button whose token is derived from the event, so
+    tapping either arms one watch. Taps arrive as `callback_query` (confirmed
+    in `getWebhookInfo`), are handed to a Redis sorted set, and drained by an
+    `event-watches` cron every 5 min in newsd — confirmed in its startup log.
+    End-to-end against live data: a release 45 min old reported
+    `15 min: XAUUSD -0.20% / 30 min: -0.23%`.
+  - **Measured, and it changed the design:** Dukascopy's gold minute bars run
+    6–12 hours behind on this box (`T-6h bars=0`, `T-12h bars=75`, at 09:32
+    UTC). The realised move is read from the live router instead, which was
+    0.9 minutes behind with 1941 bars over the last day. Dukascopy stays for
+    the historical study, which needs years the live provider cannot page to.
+    Anything else that wants a *recent* window must not use `reaction._window`.
 
 - [ ] **N5 · TTL index on news documents**
   - **Done when:** per-article news expires after 30 days, keeping Atlas far below its 512 MB free cap (~2 MB today).
