@@ -124,9 +124,10 @@ Commands:
 - **`/start <key>`** — key matches: add the chat, reply confirming what it will
   now receive. Key wrong or missing: reply `Not recognised.` and nothing else.
   The reply never describes the key's length, shape or prefix.
-- **`/stop`** — remove the chat, confirm. Works whether or not the chat was
-  enrolled; "you are not subscribed" and "you are now unsubscribed" are the
-  same outcome and the same message.
+- **`/stop`** — remove the chat, confirm. Only enrolled chats reach it: a
+  stranger sending `/stop` gets the same enable line as a stranger sending
+  anything else, because confirming an unsubscribe to someone who was never
+  subscribed tells them the command exists.
 - **`/status`** — enrolled chats only. Reports the desk's real state from keys
   that already exist: the next armed brief and its time, how many are armed,
   when the agenda last ran, and whether the last watchdog sweep was clean. No

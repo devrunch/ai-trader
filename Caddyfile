@@ -18,6 +18,14 @@
 		reverse_proxy 127.0.0.1:8000
 	}
 
+	# The Telegram webhook, and nothing else on the signals service. An exact
+	# path, not a prefix: /signals/*, /market/* and /health stay private on
+	# 8001. The route's own guard is Telegram's secret-token header.
+	@telegram path /telegram/webhook
+	handle @telegram {
+		reverse_proxy 127.0.0.1:8001
+	}
+
 	@socketio path /socket.io/*
 	handle @socketio {
 		reverse_proxy 127.0.0.1:8000

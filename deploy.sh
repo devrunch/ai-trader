@@ -211,6 +211,32 @@ if ! healthy; then
   exit 1
 fi
 
+# -- Point Telegram at this hostname -----------------------------------------
+# Idempotent, so it runs every deploy: the public hostname is derived from the
+# instance's IP and changes if the instance is ever replaced, and a webhook
+# still pointing at the old one is a silently dead bot. Never fails the deploy
+# -- a degraded notification channel is a smaller outage than rolling back a
+# healthy release over it.
+# Values in .env may be bare, single-quoted or double-quoted; strip both.
+read_env() { grep -s -m1 "^$1=" ai-trader-signals/.env | cut -d= -f2- | tr -d "\"'"; }
+TG_TOKEN=$(read_env telegram_bot_token)
+TG_SECRET=$(read_env telegram_webhook_secret)
+if [ -n "$TG_TOKEN" ] && [ -n "$TG_SECRET" ]; then
+  # allowed_updates excludes callback_query on purpose: buttons are the next
+  # piece, and accepting their taps before anything handles them would queue
+  # updates the bot silently drops.
+  if curl -fsS -m 10 "https://api.telegram.org/bot$TG_TOKEN/setWebhook" \
+       --data-urlencode "url=https://$PUBLIC_HOSTNAME/telegram/webhook" \
+       --data-urlencode "secret_token=$TG_SECRET" \
+       --data-urlencode 'allowed_updates=["message"]' >/dev/null; then
+    echo "Telegram webhook -> https://$PUBLIC_HOSTNAME/telegram/webhook"
+  else
+    echo "WARNING: could not register the Telegram webhook -- the bot will not receive commands." >&2
+  fi
+else
+  echo "Telegram webhook not registered: telegram_bot_token or telegram_webhook_secret is unset in ai-trader-signals/.env." >&2
+fi
+
 systemctl is-active ai-trader-signals ai-trader-newsd ai-trader-api ai-trader-frontend caddy redis-server | tr '\n' ' '; echo
 echo ""
 echo "Deployed. https://$PUBLIC_HOSTNAME"
