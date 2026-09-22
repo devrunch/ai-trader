@@ -139,12 +139,31 @@ All four repos are public, so Actions minutes are free and unlimited.
     - an explained alert goes out;
     - it's tested against a real past release, such as a PPI day.
 
-- [ ] **N4 · Telegram alerts for users** (`@adizx_bot`)
+- [~] **N4 · Telegram alerts for users** (`@adizx_bot`)
   - **Why:** market alerts should reach users with the app closed. This is a user feature, not monitoring — ops alerts stay on email.
   - **Done when:**
     - a user links Telegram from their profile (a deep link `t.me/adizx_bot?start=<one-time code>` ties the chat to their account);
     - their chat ID is stored per user, and they can unlink;
     - alerts they opted into reach the phone with the app closed, with no duplicate sends after a restart.
+  - 2026-09-22 — inbound path live. `/start <key>`, `/stop`, `/status` over a
+    webhook at `https://3.7.76.174.sslip.io/telegram/webhook`; chats enroll
+    themselves into a Redis registry and every push fans out over it. Verified
+    from outside the box: no header and wrong header both 401, a real `/start`
+    enrolled a throwaway chat and `/stop` removed it, `getWebhookInfo` reports
+    the right URL with `allowed_updates: ["message"]` and no error. Spec:
+    `docs/superpowers/specs/2026-09-22-telegram-inbound-design.md`.
+  - **Still open against the original wording:** enrolment is a shared invite
+    secret, not a per-user deep link, so chats are permitted but not
+    identified and every subscriber gets the same feed. Linking to a User
+    document is the replacement when a second person needs a different one.
+
+- [ ] **N4b · Telegram: buttons, news shocks, the T−30m nudge**
+  - **Why:** pieces B, C and D of the same request. A is shipped; these sit on it.
+  - **Done when:**
+    - a brief carries a `[Watch]` button that arms a live watch on the event (needs `callback_query` added to `allowed_updates`, and a job added from the signals process to newsd's shared Redis jobstore);
+    - non-calendar shocks — war, tariffs, policy surprises — reach the feed from the existing hourly news pipeline, not just the ForexFactory calendar;
+    - a T−30m nudge goes out alongside the existing T−2h brief: one line, no LLM;
+    - a feed brief is summarised only when someone asks for it, never on every item.
 
 - [ ] **N5 · TTL index on news documents**
   - **Done when:** per-article news expires after 30 days, keeping Atlas far below its 512 MB free cap (~2 MB today).
