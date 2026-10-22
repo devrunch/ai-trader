@@ -22,9 +22,13 @@ Restart=always
 # A crash loop here would hammer the LLM and the news vendors; an hourly job
 # can afford to wait half a minute.
 RestartSec=30
-# Hard cap, no swap: the process dies rather than pushing the terminal into
-# swap, and systemd restarts it for the next hour's run.
-MemoryMax=350M
+# Two stages, no swap. MemoryHigh throttles the process and makes the kernel
+# reclaim against it, which an hourly batch can absorb; MemoryMax is the hard
+# stop that keeps it from pushing the terminal into swap, and systemd restarts
+# it for the next hour's run. Measured: the LLM pass peaks near 190M, so the
+# throttle sits well above a normal run and only bites on a batch that grows.
+MemoryHigh=440M
+MemoryMax=512M
 MemorySwapMax=0
 OOMScoreAdjust=500
 
